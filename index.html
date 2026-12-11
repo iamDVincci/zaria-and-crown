@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zaria &amp; Crown | Architectural Residences in Lagos &amp; London</title>
+  <meta name="description" content="Private architectural real estate house presenting waterfront penthouses in Ikoyi and Eko Atlantic alongside restored residences in Mayfair, London.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-wordmark">Zaria &amp; Crown</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#elevation">Elevation</a>
+        <a href="#blueprint">Floorplans</a>
+        <a href="#residences">Residences</a>
+        <a href="#calculator">Yield calculator</a>
+        <a href="#viewing">Private viewing</a>
+      </nav>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer">
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+    <nav class="mobile-nav-links" aria-label="Mobile navigation">
+      <a href="#elevation">Elevation</a>
+      <a href="#blueprint">Floorplans</a>
+      <a href="#residences">Residences</a>
+      <a href="#calculator">Yield calculator</a>
+      <a href="#viewing">Private viewing</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- Section 1: Hero & Scroll-Driven Architectural Arch Portal -->
+    <section class="portal-track" id="portal-track">
+      <div class="portal-sticky">
+        <div class="hero-backdrop" id="hero-backdrop">
+          <img src="./assets/hero-ikoyi-tower.jpg" alt="Limestone and glass waterfront residence in Ikoyi Lagos at twilight" width="1600" height="900">
+          <div class="hero-copy-layer" id="hero-copy-layer">
+            <div class="section-shell">
+              <div class="hero-text-stack">
+                <h1>Living spaces sculpted in light</h1>
+                <p>Waterfront penthouses in Ikoyi and Eko Atlantic alongside restored Mayfair residences.</p>
+                <a href="#residences" class="btn-primary btn-light">Explore residences</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-portal-layer" id="arch-portal-layer" aria-hidden="true">
+          <img src="./assets/penthouse-living.jpg" alt="Double-height Eko Atlantic penthouse living salon overlooking the ocean" id="arch-portal-img" width="1600" height="900">
+          <div class="arch-caption-band" id="arch-caption-band">
+            <div class="section-shell">
+              <p class="arch-caption-text">Double-height travertine salons framed for ocean light from Atlantic sunset to morning tide.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Pinned Residence Elevation Curtain -->
+    <section class="elevation-section" id="elevation">
+      <div class="elevation-sticky">
+        <div class="section-shell elevation-grid">
+          <div class="elevation-copy-col">
+            <h2>Architectural holdings across two capitals</h2>
+            <p class="section-intro">Step through three flagship residences defined by monolithic stone, marine glass, and quiet horizon lines.</p>
+
+            <div class="residence-tabs" role="radiogroup" aria-label="Select flagship elevation">
+              <label class="res-tab">
+                <input type="radio" name="elevation-step" value="0" checked>
+                <span>Ikoyi Lagoon Penthouse</span>
+              </label>
+              <label class="res-tab">
+                <input type="radio" name="elevation-step" value="1">
+                <span>Eko Atlantic Sky Villa</span>
+              </label>
+              <label class="res-tab">
+                <input type="radio" name="elevation-step" value="2">
+                <span>Mayfair Garden Residence</span>
+              </label>
+            </div>
+
+            <div class="elevation-readout">
+              <h3 id="elev-title">The Ikoyi Lagoon Penthouse</h3>
+              <p id="elev-desc">Spanning the eighteenth floor with private lift access, wrap-around travertine decks, and uninterrupted views across Lagos Lagoon.</p>
+              <dl class="spec-rows">
+                <div class="spec-row"><dt>Location</dt><dd id="elev-location">Bourdillon Road, Ikoyi, Lagos</dd></div>
+                <div class="spec-row"><dt>Interior area</dt><dd id="elev-area">680 sqm (7,320 sq ft)</dd></div>
+                <div class="spec-row"><dt>Material finish</dt><dd id="elev-finish">Honed Roman travertine &amp; bronze</dd></div>
+              </dl>
+              <button type="button" class="btn-primary" id="elev-dossier-btn">Open residence dossier</button>
+            </div>
+          </div>
+
+          <div class="elevation-curtain-col">
+            <div class="curtain-frame">
+              <img src="./assets/penthouse-living.jpg" alt="The Ikoyi Lagoon Penthouse interior" class="curtain-plate is-base" data-curtain="0">
+              <img src="./assets/sky-villa-terrace.jpg" alt="Eko Atlantic Sky Villa rooftop terrace" class="curtain-plate is-wipe" data-curtain="1">
+              <img src="./assets/mayfair-residence.jpg" alt="Mayfair Garden Residence interior" class="curtain-plate is-wipe" data-curtain="2">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Blueprint Tabs & Spatial Floorplan Explorer -->
+    <section class="blueprint-section" id="blueprint">
+      <div class="section-shell">
+        <div class="blueprint-head">
+          <div>
+            <h2>Interactive spatial floorplans</h2>
+            <p>Select a floorplate and inspect any room to review exact dimensions, ceiling heights, and natural finishes.</p>
+          </div>
+          <div class="segmented-group" role="radiogroup" aria-label="Choose residence floorplan">
+            <label class="seg-option"><input type="radio" name="plan-select" value="penthouse" checked><span>Penthouse Level 18</span></label>
+            <label class="seg-option"><input type="radio" name="plan-select" value="skyvilla"><span>Sky Villa Duplex</span></label>
+            <label class="seg-option"><input type="radio" name="plan-select" value="mayfair"><span>Mayfair Townhouse</span></label>
+          </div>
+        </div>
+
+        <div class="blueprint-layout">
+          <div class="blueprint-canvas-wrap">
+            <svg viewBox="0 0 760 460" class="blueprint-svg" id="blueprint-svg" role="img" aria-label="Interactive architectural floorplan">
+              <!-- Structural outline -->
+              <rect x="24" y="24" width="712" height="412" fill="none" stroke="currentColor" stroke-width="2" />
+              <!-- Clickable architectural zones populated by script.js -->
+              <g id="blueprint-zones"></g>
+            </svg>
+          </div>
+
+          <aside class="blueprint-spec-panel" aria-live="polite">
+            <h3 id="room-name">Great Salon &amp; Loggia</h3>
+            <p id="room-desc">Double-aspect entertaining room wrapped in acoustic floor-to-ceiling low-iron glazing facing the lagoon breeze.</p>
+            <dl class="spec-rows">
+              <div class="spec-row"><dt>Floor area</dt><dd id="room-area">164 sqm (1,765 sq ft)</dd></div>
+              <div class="spec-row"><dt>Ceiling clearance</dt><dd id="room-ceiling">4.2 meters</dd></div>
+              <div class="spec-row"><dt>Solar orientation</dt><dd id="room-orientation">South-West waterfront</dd></div>
+              <div class="spec-row"><dt>Primary material</dt><dd id="room-material">Honed Roman travertine slab</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Curated Residences Portfolio -->
+    <section class="residences-section" id="residences">
+      <div class="section-shell">
+        <div class="residences-toolbar">
+          <div>
+            <h2>Available private residences</h2>
+            <p>Select a currency to inspect guide prices across Lagos and London holdings.</p>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="segmented-group" role="radiogroup" aria-label="Filter by location">
+              <label class="seg-option"><input type="radio" name="loc-filter" value="all" checked><span>All</span></label>
+              <label class="seg-option"><input type="radio" name="loc-filter" value="ikoyi"><span>Ikoyi</span></label>
+              <label class="seg-option"><input type="radio" name="loc-filter" value="eko"><span>Eko Atlantic</span></label>
+              <label class="seg-option"><input type="radio" name="loc-filter" value="london"><span>London</span></label>
+            </div>
+
+            <div class="segmented-group" role="radiogroup" aria-label="Select currency">
+              <label class="seg-option"><input type="radio" name="res-currency" value="NGN" checked><span>NGN ₦</span></label>
+              <label class="seg-option"><input type="radio" name="res-currency" value="USD"><span>USD $</span></label>
+              <label class="seg-option"><input type="radio" name="res-currency" value="GBP"><span>GBP £</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="residences-grid" id="residences-grid">
+          <!-- Populated by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Cross-Border Mortgage & Rental Yield Estimator -->
+    <section class="calculator-section" id="calculator">
+      <div class="section-shell">
+        <div class="calculator-head">
+          <h2>Cross-border acquisition and yield estimator</h2>
+          <p>Model capital deposit, annual financing cost, and projected five-year net rental returns across Naira, Dollar, and Sterling benchmarks.</p>
+        </div>
+
+        <div class="calculator-grid">
+          <div class="calc-inputs">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="calc-price">Residence guide price</label>
+                <span id="calc-price-val" class="tabular-val">₦2,400,000,000</span>
+              </div>
+              <input type="range" id="calc-price" min="600000000" max="5000000000" step="50000000" value="2400000000">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="calc-down">Capital down payment</label>
+                <span id="calc-down-val" class="tabular-val">30%</span>
+              </div>
+              <input type="range" id="calc-down" min="15" max="60" step="5" value="30">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="calc-tenor">Financing term</label>
+                <span id="calc-tenor-val" class="tabular-val">15 years</span>
+              </div>
+              <input type="range" id="calc-tenor" min="5" max="25" step="1" value="15">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="calc-rate">Annual interest benchmark</label>
+                <span id="calc-rate-val" class="tabular-val">9.5%</span>
+              </div>
+              <input type="range" id="calc-rate" min="4" max="24" step="0.5" value="9.5">
+            </div>
+          </div>
+
+          <div class="calc-outputs" aria-live="polite">
+            <dl class="calc-metrics">
+              <div class="calc-metric-row">
+                <dt>Estimated monthly payment</dt>
+                <dd id="out-monthly" class="tabular-val">₦17,540,000</dd>
+              </div>
+              <div class="calc-metric-row">
+                <dt>Initial capital deposit</dt>
+                <dd id="out-deposit" class="tabular-val">₦720,000,000</dd>
+              </div>
+              <div class="calc-metric-row">
+                <dt>Projected annual net rent</dt>
+                <dd id="out-rent" class="tabular-val">₦168,000,000</dd>
+              </div>
+              <div class="calc-metric-row">
+                <dt>Five-year cumulative yield</dt>
+                <dd id="out-five-year" class="tabular-val">₦840,000,000</dd>
+              </div>
+            </dl>
+
+            <div class="ratio-bar-wrap">
+              <div class="ratio-legend">
+                <span id="legend-principal">Principal share: 62%</span>
+                <span id="legend-interest">Interest share: 38%</span>
+              </div>
+              <div class="ratio-track">
+                <div class="ratio-fill" id="ratio-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Private Viewing Request -->
+    <section class="viewing-section" id="viewing">
+      <div class="section-shell viewing-grid">
+        <div class="viewing-copy">
+          <h2>Arrange a private architectural viewing</h2>
+          <p>Tours are hosted discreetly on site in Lagos and Mayfair, or live in high definition with our senior architectural advisor for international buyers.</p>
+          <figure class="viewing-material-figure">
+            <img src="./assets/material-palette.jpg" alt="Architectural material study of honed Roman travertine, dark bronze, smoked oak, and natural linen" loading="lazy">
+          </figure>
+        </div>
+
+        <form class="viewing-form" id="viewing-form" novalidate>
+          <div class="field-group">
+            <label for="v-name">Full name</label>
+            <input type="text" id="v-name" required placeholder="Tunde Adebayo">
+          </div>
+
+          <div class="field-group">
+            <label for="v-email">Email address</label>
+            <input type="email" id="v-email" required placeholder="tunde@domain.com">
+          </div>
+
+          <div class="field-group">
+            <label for="v-residence">Preferred residence</label>
+            <select id="v-residence">
+              <option value="The Ikoyi Lagoon Penthouse">The Ikoyi Lagoon Penthouse</option>
+              <option value="Eko Atlantic Sky Villa">Eko Atlantic Sky Villa</option>
+              <option value="Mayfair Garden Residence">Mayfair Garden Residence</option>
+              <option value="Bourdillon Courtyard Pavilion">Bourdillon Courtyard Pavilion</option>
+              <option value="Atlantic Horizon Duplex">Atlantic Horizon Duplex</option>
+            </select>
+          </div>
+
+          <fieldset class="viewing-mode-fieldset">
+            <legend>Viewing format</legend>
+            <div class="mode-options">
+              <label class="mode-radio"><input type="radio" name="view-mode" value="In-person Lagos" checked><span>In-person Lagos</span></label>
+              <label class="mode-radio"><input type="radio" name="view-mode" value="In-person London"><span>In-person London</span></label>
+              <label class="mode-radio"><input type="radio" name="view-mode" value="Live video tour"><span>Live video tour</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="v-date">Preferred date</label>
+            <input type="date" id="v-date" required>
+          </div>
+
+          <button type="submit" class="btn-primary full-width">Request private appointment</button>
+          <p class="form-status" id="viewing-status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-shell footer-grid">
+      <div class="footer-brand">
+        <p class="footer-wordmark">Zaria &amp; Crown</p>
+        <p>Architectural real estate advisory connecting Ikoyi, Eko Atlantic, and London Mayfair.</p>
+      </div>
+      <div class="footer-offices">
+        <h3>Private offices</h3>
+        <p>28 Bourdillon Road, Ikoyi, Lagos</p>
+        <p>19 Mount Street, Mayfair, London</p>
+      </div>
+      <div class="footer-links">
+        <h3>Navigation</h3>
+        <a href="#elevation">Flagship elevation</a>
+        <a href="#blueprint">Spatial floorplans</a>
+        <a href="#residences">Available residences</a>
+        <a href="#calculator">Yield calculator</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Residence Dossier Drawer -->
+  <div class="drawer-backdrop" id="dossier-drawer" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="dossier-title">Residence title</h2>
+        <button type="button" class="close-btn" id="close-dossier-btn" aria-label="Close dossier">Close</button>
+      </div>
+      <figure class="dossier-img-wrap">
+        <img id="dossier-img" src="./assets/penthouse-living.jpg" alt="">
+      </figure>
+      <p class="dossier-price" id="dossier-price">₦2,850,000,000</p>
+      <p id="dossier-narrative"></p>
+      <dl class="spec-rows">
+        <div class="spec-row"><dt>District</dt><dd id="dossier-district"></dd></div>
+        <div class="spec-row"><dt>Interior scale</dt><dd id="dossier-area"></dd></div>
+        <div class="spec-row"><dt>Bedrooms</dt><dd id="dossier-beds"></dd></div>
+        <div class="spec-row"><dt>Architecture</dt><dd id="dossier-material"></dd></div>
+      </dl>
+      <button type="button" class="btn-primary full-width" id="dossier-book-btn">Schedule private viewing</button>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
