@@ -7,33 +7,6 @@
     GBP: { symbol: '£', rate: 1 / 1960 }
   };
 
-  const ELEVATION_STEPS = [
-    {
-      id: 'ikoyi-penthouse',
-      title: 'The Ikoyi Lagoon Penthouse',
-      desc: 'Spanning the eighteenth floor with private lift access, wrap-around travertine decks, and uninterrupted views across Lagos Lagoon.',
-      location: 'Bourdillon Road, Ikoyi, Lagos',
-      area: '680 sqm (7,320 sq ft)',
-      finish: 'Honed Roman travertine & bronze'
-    },
-    {
-      id: 'eko-sky-villa',
-      title: 'Eko Atlantic Sky Villa',
-      desc: 'Cantilevered rooftop infinity plunge pool and double-height Atlantic glazing engineered for coastal microclimate comfort.',
-      location: 'Marina District, Eko Atlantic, Lagos',
-      area: '810 sqm (8,718 sq ft)',
-      finish: 'Salt-mist brushed bronze & limestone'
-    },
-    {
-      id: 'mayfair-residence',
-      title: 'Mayfair Garden Residence',
-      desc: 'Restored Grade II Portland-stone interior pairing tall arched garden windows with wide-plank smoked oak floors.',
-      location: 'Mount Street, Mayfair, London',
-      area: '445 sqm (4,790 sq ft)',
-      finish: 'Portland stone & smoked European oak'
-    }
-  ];
-
   const BLUEPRINTS = {
     penthouse: [
       {
@@ -140,7 +113,7 @@
         material: 'Thermally broken bronze & oak'
       },
       {
-        id: 'wine',
+        id: 'vault',
         label: 'Vault & Gallery',
         x: 38, y: 312, w: 684, h: 110,
         name: 'Subterranean Wine Vault & Art Gallery',
@@ -215,7 +188,7 @@
       priceNGN: 2150000000,
       area: '560 sqm (6,028 sq ft)',
       beds: '4 Suites + Waterfront Terrace',
-      material: 'Limestone façade, brushed bronze, acoustic glazing',
+      material: 'Limestone facade, brushed bronze, acoustic glazing',
       image: './assets/hero-ikoyi-tower.jpg',
       narrative: 'Twilight-oriented waterfront residence combining private marina berth access with full-floor entertaining rooms and acoustic privacy.'
     }
@@ -224,130 +197,170 @@
   const state = {
     currency: 'NGN',
     locationFilter: 'all',
-    activeElevation: 0,
     activePlan: 'penthouse',
     activeRoomIdx: 0
   };
 
   function formatMoney(ngnValue) {
     const cfg = CURRENCIES[state.currency];
-    const val = Math.round(ngnValue * cfg.rate);
-    return cfg.symbol + val.toLocaleString('en-US');
+    return cfg.symbol + Math.round(ngnValue * cfg.rate).toLocaleString('en-US');
   }
 
-  // DOM Elements
-  const siteHeader = document.getElementById('site-header');
-  const portalTrack = document.getElementById('portal-track');
-  const heroCopyLayer = document.getElementById('hero-copy-layer');
-  const archPortalLayer = document.getElementById('arch-portal-layer');
-  const archPortalImg = document.getElementById('arch-portal-img');
-  const archCaptionBand = document.getElementById('arch-caption-band');
+  // Fallback registration for browsers without native CSS animation-timeline: view()
+  if (!CSS.supports('animation-timeline: view()')) {
+    document.documentElement.classList.add('no-sda');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+    document.querySelectorAll('.rv, .inl, .inr').forEach((el) => io.observe(el));
+  }
 
-  const elevationSection = document.getElementById('elevation');
-  const curtainPlates = Array.from(document.querySelectorAll('.curtain-plate.is-wipe'));
-  const elevRadios = Array.from(document.querySelectorAll('input[name="elevation-step"]'));
-  const elevTitle = document.getElementById('elev-title');
-  const elevDesc = document.getElementById('elev-desc');
-  const elevLocation = document.getElementById('elev-location');
-  const elevArea = document.getElementById('elev-area');
-  const elevFinish = document.getElementById('elev-finish');
-  const elevDossierBtn = document.getElementById('elev-dossier-btn');
+  // 1. Coralux Master-Clock Opening + Optical Giant Word Sizing
+  const heroStage = document.getElementById('opening-hero');
+  const giantWord = document.getElementById('giant-word');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const freezeAt = new URLSearchParams(window.location.search).has('t')
+    ? Number(new URLSearchParams(window.location.search).get('t'))
+    : null;
 
+  const GIANT_TEXT = 'HORIZON';
+  giantWord.textContent = GIANT_TEXT;
+
+  function sizeGiantTitle() {
+    const m = document.createElement('div');
+    m.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;font:500 100px/0.9 "Cormorant Garamond",Georgia,serif;letter-spacing:-0.04em';
+    m.textContent = GIANT_TEXT;
+    document.body.append(m);
+    const wRatio = m.getBoundingClientRect().width / 100;
+    m.remove();
+    const fitW = (window.innerWidth * 0.92) / Math.max(1, wRatio);
+    giantWord.style.fontSize = `${Math.max(48, Math.min(fitW, 340))}px`;
+  }
+  sizeGiantTitle();
+  document.fonts.ready.then(sizeGiantTitle);
+  window.addEventListener('resize', sizeGiantTitle, { passive: true });
+
+  const DUR = 4200;
+  const S = 1450;
+  const anims = [];
+  function seq(el, pts) {
+    if (!el || typeof el.animate !== 'function') return;
+    const kf = [];
+    if (pts[0][0] > 0) kf.push({ offset: 0, ...pts[0][1], easing: 'linear' });
+    for (const [t, props, easing] of pts) kf.push({ offset: t / DUR, ...props, easing: easing || 'linear' });
+    if (pts.at(-1)[0] < DUR) kf.push({ offset: 1, ...pts.at(-1)[1] });
+    const a = el.animate(kf, { duration: DUR, fill: 'both' });
+    a.pause();
+    a.currentTime = 0;
+    anims.push(a);
+  }
+
+  seq(document.getElementById('door-left'), [[20, { transform: 'translateX(0)' }, 'cubic-bezier(0.15, 0.25, 0.8, 1)'], [920, { transform: 'translateX(-101%)' }]]);
+  seq(document.getElementById('door-right'), [[20, { transform: 'translateX(0)' }, 'cubic-bezier(0.35, 0.55, 0.85, 1)'], [980, { transform: 'translateX(101%)' }]]);
+  seq(document.getElementById('opening-signature'), [
+    [180, { opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateY(16px)' }, 'cubic-bezier(0.16, 1, 0.3, 1)'],
+    [900, { opacity: 1, clipPath: 'inset(-20% -10% -20% -10%)', transform: 'translateY(0)' }],
+    [1300, { opacity: 1 }, 'ease-in-out'],
+    [1680, { opacity: 0, transform: 'translateY(-10px) scale(1.03)' }]
+  ]);
+  seq(document.getElementById('img-opening-push'), [[20, { transform: 'scale(1)' }, 'cubic-bezier(0.4, 0, 0.35, 1)'], [2100, { transform: 'scale(1.28)' }]]);
+  seq(document.getElementById('opening-push'), [[1100, { opacity: 1 }, 'ease-in-out'], [S + 300, { opacity: 0 }]]);
+  seq(document.getElementById('world-stack'), [[20, { transform: 'scale(1.22)' }, 'cubic-bezier(0.3, 0, 0.3, 1)'], [S + 650, { transform: 'scale(1)' }]]);
+  seq(document.getElementById('hero-copy-col'), [[S + 100, { opacity: 0, transform: 'translateY(28px)' }, 'cubic-bezier(0.2, 0.7, 0.2, 1)'], [S + 1100, { opacity: 1, transform: 'translateY(0)' }]]);
+  seq(document.getElementById('hero-flagship-card'), [[S + 250, { opacity: 0, transform: 'translateY(34px)' }, 'cubic-bezier(0.2, 0.7, 0.2, 1)'], [S + 1250, { opacity: 1, transform: 'translateY(0)' }]]);
+
+  function finishIntro() {
+    anims.forEach((a) => a.cancel());
+    heroStage.classList.remove('intro');
+    heroStage.classList.add('done');
+  }
+
+  if (reduceMotion) {
+    finishIntro();
+  } else if (freezeAt !== null && !Number.isNaN(freezeAt)) {
+    anims.forEach((a) => { a.currentTime = Math.max(0, Math.min(DUR, freezeAt * 1000)); });
+    if (freezeAt * 1000 >= DUR) finishIntro();
+  } else {
+    let t0 = 0;
+    function tick(now) {
+      if (!t0) t0 = now;
+      const elapsed = Math.min(now - t0, DUR);
+      anims.forEach((a) => { a.currentTime = elapsed; });
+      if (elapsed >= DUR) finishIntro();
+      else requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    setTimeout(finishIntro, DUR + 350);
+  }
+
+  // 2. Sightline Word-by-Word Scroll Reveal Setup
+  const manifestoWrap = document.getElementById('manifesto-words');
+  const MANIFESTO_TEXT = 'Architecture that *holds* the horizon. From private Lagos waterfront towers to restored Mayfair stone, every residence is engineered around *natural light,* quiet scale, and *lasting value.*';
+  const wordSpans = [];
+  MANIFESTO_TEXT.split(/\s+/).forEach((raw) => {
+    const isItalic = raw.startsWith('*') && raw.endsWith('*') || raw.startsWith('*') || raw.endsWith('*');
+    const clean = raw.replace(/\*/g, '');
+    const span = document.createElement('span');
+    span.className = `w-token${isItalic ? ' is-italic' : ''}`;
+    span.textContent = clean;
+    span.setAttribute('aria-hidden', 'true');
+    manifestoWrap.appendChild(span);
+    wordSpans.push(span);
+  });
+
+  // 3. Right-Edge Chapter Rail & Nav Active Tracking
+  const railLinks = Array.from(document.querySelectorAll('.rail-link'));
+  const navLinks = Array.from(document.querySelectorAll('.pill-nav a'));
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const id = entry.target.id;
+      railLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
+      navLinks.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('[data-i]').forEach((sec) => sectionObserver.observe(sec));
+
+  // 4. Blueprint Rendering
   const blueprintZones = document.getElementById('blueprint-zones');
-  const roomName = document.getElementById('room-name');
-  const roomDesc = document.getElementById('room-desc');
-  const roomArea = document.getElementById('room-area');
-  const roomCeiling = document.getElementById('room-ceiling');
-  const roomOrientation = document.getElementById('room-orientation');
-  const roomMaterial = document.getElementById('room-material');
-
-  const residencesGrid = document.getElementById('residences-grid');
-
-  const calcPrice = document.getElementById('calc-price');
-  const calcDown = document.getElementById('calc-down');
-  const calcTenor = document.getElementById('calc-tenor');
-  const calcRate = document.getElementById('calc-rate');
-
-  const dossierDrawer = document.getElementById('dossier-drawer');
-  const closeDossierBtn = document.getElementById('close-dossier-btn');
-  const dossierBookBtn = document.getElementById('dossier-book-btn');
-
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-  const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-
-  // Elevation Update
-  function setElevationCopy(idx) {
-    if (state.activeElevation === idx) return;
-    state.activeElevation = idx;
-    const item = ELEVATION_STEPS[idx];
-    elevTitle.textContent = item.title;
-    elevDesc.textContent = item.desc;
-    elevLocation.textContent = item.location;
-    elevArea.textContent = item.area;
-    elevFinish.textContent = item.finish;
-    elevRadios.forEach((r, i) => {
-      r.checked = i === idx;
-    });
-  }
-
-  elevRadios.forEach((radio) => {
-    radio.addEventListener('change', (e) => {
-      const idx = Number(e.target.value);
-      const isDesktopSticky = window.innerWidth > 900 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (isDesktopSticky) {
-        const rect = elevationSection.getBoundingClientRect();
-        const sectionTop = rect.top + window.scrollY;
-        const travel = Math.max(1, elevationSection.offsetHeight - window.innerHeight);
-        const targetP = idx === 0 ? 0.02 : idx === 1 ? 0.52 : 0.96;
-        window.scrollTo({ top: sectionTop + travel * targetP, behavior: 'smooth' });
-      } else {
-        setElevationCopy(idx);
-        curtainPlates.forEach((plate, pIdx) => {
-          plate.style.clipPath = idx >= pIdx + 1 ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)';
-        });
-      }
-    });
-  });
-
-  elevDossierBtn.addEventListener('click', () => {
-    const id = ELEVATION_STEPS[state.activeElevation].id;
-    openDossier(id);
-  });
-
-  // Blueprint Rendering
   function renderBlueprint() {
     const zones = BLUEPRINTS[state.activePlan];
     if (state.activeRoomIdx >= zones.length) state.activeRoomIdx = 0;
 
     blueprintZones.innerHTML = zones.map((z, idx) => `
       <g class="bp-zone ${idx === state.activeRoomIdx ? 'is-active' : ''}" data-room-idx="${idx}" tabindex="0" role="button" aria-label="Inspect ${z.name}">
-        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" />
+        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6" />
         <text x="${z.x + 16}" y="${z.y + 30}">${z.label}</text>
       </g>
     `).join('');
 
     blueprintZones.querySelectorAll('.bp-zone').forEach((g) => {
-      const selectRoom = () => {
+      const select = () => {
         state.activeRoomIdx = Number(g.dataset.roomIdx);
         renderBlueprint();
       };
-      g.addEventListener('click', selectRoom);
-      g.addEventListener('mouseenter', selectRoom);
+      g.addEventListener('click', select);
+      g.addEventListener('mouseenter', select);
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          selectRoom();
+          select();
         }
       });
     });
 
-    const activeRoom = zones[state.activeRoomIdx];
-    roomName.textContent = activeRoom.name;
-    roomDesc.textContent = activeRoom.desc;
-    roomArea.textContent = activeRoom.area;
-    roomCeiling.textContent = activeRoom.ceiling;
-    roomOrientation.textContent = activeRoom.orientation;
-    roomMaterial.textContent = activeRoom.material;
+    const r = zones[state.activeRoomIdx];
+    document.getElementById('room-name').textContent = r.name;
+    document.getElementById('room-desc').textContent = r.desc;
+    document.getElementById('room-area').textContent = r.area;
+    document.getElementById('room-ceiling').textContent = r.ceiling;
+    document.getElementById('room-orientation').textContent = r.orientation;
+    document.getElementById('room-material').textContent = r.material;
   }
 
   document.querySelectorAll('input[name="plan-select"]').forEach((radio) => {
@@ -358,11 +371,14 @@
     });
   });
 
-  // Residences Archive
+  // 5. Residences Archive & Corner Card Dossier Wiring
+  const residencesGrid = document.getElementById('residences-grid');
+  const dossierDrawer = document.getElementById('dossier-drawer');
+
   function renderResidences() {
     const list = RESIDENCES.filter((r) => state.locationFilter === 'all' || r.zone === state.locationFilter);
     residencesGrid.innerHTML = list.map((res) => `
-      <article class="res-card ${res.wide && state.locationFilter === 'all' ? 'is-wide' : ''}" data-res-id="${res.id}" tabindex="0" role="button" aria-label="Open dossier for ${res.title}">
+      <article class="res-card liquid-glass ${res.wide && state.locationFilter === 'all' ? 'is-wide' : ''}" data-res-id="${res.id}" tabindex="0" role="button" aria-label="Open dossier for ${res.title}">
         <div class="res-thumb">
           <img src="${res.image}" alt="${res.title}" loading="lazy">
         </div>
@@ -386,6 +402,17 @@
     });
   }
 
+  document.querySelectorAll('.corner-card, #hero-flagship-card').forEach((el) => {
+    const id = el.dataset.resId || 'ikoyi-penthouse';
+    el.addEventListener('click', () => openDossier(id));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openDossier(id);
+      }
+    });
+  });
+
   document.querySelectorAll('input[name="loc-filter"]').forEach((radio) => {
     radio.addEventListener('change', (e) => {
       state.locationFilter = e.target.value;
@@ -405,7 +432,12 @@
     });
   });
 
-  // Calculator Engine
+  // 6. Calculator Engine
+  const calcPrice = document.getElementById('calc-price');
+  const calcDown = document.getElementById('calc-down');
+  const calcTenor = document.getElementById('calc-tenor');
+  const calcRate = document.getElementById('calc-rate');
+
   function updateCalculator() {
     const priceNGN = Number(calcPrice.value);
     const downPct = Number(calcDown.value);
@@ -416,19 +448,11 @@
     const principalNGN = priceNGN - depositNGN;
     const monthlyRate = (annualRate / 100) / 12;
     const months = years * 12;
-
     const factor = Math.pow(1 + monthlyRate, months);
-    const monthlyNGN = monthlyRate === 0
-      ? principalNGN / months
-      : (principalNGN * monthlyRate * factor) / (factor - 1);
-
+    const monthlyNGN = monthlyRate === 0 ? principalNGN / months : (principalNGN * monthlyRate * factor) / (factor - 1);
     const totalPaidNGN = monthlyNGN * months;
-    const totalInterestNGN = Math.max(0, totalPaidNGN - principalNGN);
     const principalSharePct = Math.round((principalNGN / totalPaidNGN) * 100);
     const interestSharePct = 100 - principalSharePct;
-
-    const annualNetRentNGN = priceNGN * 0.07;
-    const fiveYearRentNGN = annualNetRentNGN * 5;
 
     document.getElementById('calc-price-val').textContent = formatMoney(priceNGN);
     document.getElementById('calc-down-val').textContent = `${downPct}%`;
@@ -437,19 +461,17 @@
 
     document.getElementById('out-monthly').textContent = formatMoney(monthlyNGN);
     document.getElementById('out-deposit').textContent = formatMoney(depositNGN);
-    document.getElementById('out-rent').textContent = formatMoney(annualNetRentNGN);
-    document.getElementById('out-five-year').textContent = formatMoney(fiveYearRentNGN);
+    document.getElementById('out-rent').textContent = formatMoney(priceNGN * 0.07);
+    document.getElementById('out-five-year').textContent = formatMoney(priceNGN * 0.35);
 
     document.getElementById('legend-principal').textContent = `Principal share: ${principalSharePct}%`;
     document.getElementById('legend-interest').textContent = `Interest share: ${interestSharePct}%`;
     document.getElementById('ratio-fill').style.transform = `scaleX(${(principalSharePct / 100).toFixed(2)})`;
   }
 
-  [calcPrice, calcDown, calcTenor, calcRate].forEach((input) => {
-    input.addEventListener('input', updateCalculator);
-  });
+  [calcPrice, calcDown, calcTenor, calcRate].forEach((input) => input.addEventListener('input', updateCalculator));
 
-  // Dossier Drawer
+  // Dossier Drawer Controls
   function openDossier(resId) {
     const res = RESIDENCES.find((r) => r.id === resId);
     if (!res) return;
@@ -473,15 +495,14 @@
     document.body.style.overflow = '';
   }
 
-  closeDossierBtn.addEventListener('click', closeDossier);
+  document.getElementById('close-dossier-btn').addEventListener('click', closeDossier);
   dossierDrawer.addEventListener('click', (e) => {
     if (e.target === dossierDrawer) closeDossier();
   });
 
-  dossierBookBtn.addEventListener('click', () => {
+  document.getElementById('dossier-book-btn').addEventListener('click', () => {
     const title = document.getElementById('dossier-title').textContent;
-    const select = document.getElementById('v-residence');
-    if (select) select.value = title;
+    document.getElementById('v-residence').value = title;
     closeDossier();
     document.getElementById('viewing').scrollIntoView({ behavior: 'smooth' });
   });
@@ -500,20 +521,20 @@
       status.textContent = 'Enter your name, a valid email, and preferred viewing date.';
       return;
     }
-
     status.textContent = `Private ${mode.toLowerCase()} appointment requested for ${residence} on ${date}. Our advisor will confirm within two hours.`;
     e.target.reset();
   });
 
   // Mobile Menu
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
   mobileMenuBtn.addEventListener('click', () => {
-    const isHidden = mobileNavDrawer.hidden;
-    mobileNavDrawer.hidden = !isHidden;
-    mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+    const open = mobileNavDrawer.hidden;
+    mobileNavDrawer.hidden = !open;
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
   });
-
-  mobileNavDrawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
+  mobileNavDrawer.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => {
       mobileNavDrawer.hidden = true;
       mobileMenuBtn.setAttribute('aria-expanded', 'false');
     });
@@ -523,71 +544,39 @@
     if (e.key === 'Escape' && !dossierDrawer.hidden) closeDossier();
   });
 
-  // Single 60fps rAF Scroll Engine
-  let scrollTicking = false;
-  function updateOnScroll() {
-    scrollTicking = false;
-
+  // Single 60fps rAF Scroll Handler (Header + Manifesto Word Illumination)
+  const siteHeader = document.getElementById('site-header');
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
     const scrollY = window.scrollY;
     const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const docH = document.documentElement.scrollHeight;
+    const mRect = manifestoWrap.getBoundingClientRect();
 
-    const portalRect = portalTrack.getBoundingClientRect();
-    const portalHeight = portalTrack.offsetHeight;
-    const elevRect = elevationSection.getBoundingClientRect();
-    const elevHeight = elevationSection.offsetHeight;
+    siteHeader.classList.toggle('is-scrolled', scrollY > 40);
 
-    siteHeader.classList.toggle('is-scrolled', scrollY > 60);
+    if (reduceMotion) return;
 
-    if (reduced || vw <= 900) return;
-
-    // 1. Hero & Architectural Arch Portal Scrubbing
-    const portalTravel = Math.max(1, portalHeight - vh);
-    const p = Math.max(0, Math.min(1, -portalRect.top / portalTravel));
-
-    const copyFade = Math.max(0, 1 - p * 3.2);
-    heroCopyLayer.style.setProperty('--hero-copy-o', copyFade.toFixed(3));
-    heroCopyLayer.style.setProperty('--hero-copy-y', `${(-p * 60).toFixed(1)}px`);
-
-    // Arch expands smoothly from lower center up to full-bleed viewport
-    const archEase = Math.min(1, Math.max(0, (p - 0.06) / 0.72));
-    const topInset = ((1 - archEase) * 62).toFixed(2);
-    const sideInset = ((1 - archEase) * 32).toFixed(2);
-    const bottomInset = ((1 - archEase) * 8).toFixed(2);
-    const radiusTop = Math.round((1 - archEase) * 260);
-    archPortalLayer.style.clipPath = `inset(${topInset}% ${sideInset}% ${bottomInset}% ${sideInset}% round ${radiusTop}px ${radiusTop}px 0 0)`;
-    archPortalImg.style.setProperty('--arch-scale', (1.12 - archEase * 0.12).toFixed(3));
-    archCaptionBand.style.setProperty('--arch-caption-o', Math.max(0, (archEase - 0.55) / 0.45).toFixed(3));
-
-    // 2. Elevation Curtain Wipe Scrubbing
-    const elevTravel = Math.max(1, elevHeight - vh);
-    const ep = Math.max(0, Math.min(1, -elevRect.top / elevTravel));
-
-    const activeIdx = ep < 0.34 ? 0 : ep < 0.72 ? 1 : 2;
-    setElevationCopy(activeIdx);
-
-    curtainPlates.forEach((plate, idx) => {
-      const start = idx * 0.45;
-      const end = start + 0.42;
-      const local = Math.max(0, Math.min(1, (ep - start) / (end - start)));
-      const topCut = ((1 - local) * 100).toFixed(2);
-      plate.style.clipPath = `inset(${topCut}% 0 0 0)`;
-    });
+    let pr = Math.max(0, Math.min(1, (vh - mRect.top) / (vh * 0.34 + mRect.height)));
+    if (scrollY + vh >= docH - 6) pr = 1;
+    const n = wordSpans.length;
+    for (let i = 0; i < n; i++) {
+      const local = Math.max(0, Math.min(1, (pr - i / n) * n));
+      wordSpans[i].style.opacity = (0.2 + 0.8 * local).toFixed(3);
+    }
   }
 
   window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      scrollTicking = true;
-      requestAnimationFrame(updateOnScroll);
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
     }
   }, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
 
-  window.addEventListener('resize', updateOnScroll, { passive: true });
-
-  // Initialize
   renderBlueprint();
   renderResidences();
   updateCalculator();
-  updateOnScroll();
+  onScroll();
 })();
